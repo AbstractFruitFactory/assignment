@@ -1,6 +1,9 @@
 import { index, integer, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { USER_STATUSES } from '../users/user'
 
-export const userStatus = pgEnum('user_status', ['active', 'inactive'])
+export const USERS_EMAIL_UNIQUE = 'users_email_unique'
+
+export const userStatus = pgEnum('user_status', USER_STATUSES)
 
 export const users = pgTable(
 	'users',
@@ -8,7 +11,7 @@ export const users = pgTable(
 		id: uuid('id').primaryKey().defaultRandom(),
 		firstName: text('first_name').notNull(),
 		lastName: text('last_name').notNull(),
-		email: text('email').notNull().unique(),
+		email: text('email').notNull().unique(USERS_EMAIL_UNIQUE),
 		passwordHash: text('password_hash').notNull(),
 		status: userStatus('status').notNull().default('active'),
 		loginCount: integer('login_count').notNull().default(0),
@@ -31,8 +34,3 @@ export const sessions = pgTable(
 	},
 	(table) => [index('sessions_user_id_idx').on(table.userId)]
 )
-
-export type User = typeof users.$inferSelect
-export type NewUser = typeof users.$inferInsert
-export type Session = typeof sessions.$inferSelect
-export type NewSession = typeof sessions.$inferInsert

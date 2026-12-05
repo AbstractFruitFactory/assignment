@@ -4,7 +4,7 @@ import { parseEnv } from './env'
 
 const env = parseEnv(process.env)
 const { db, close } = createDatabase(env.DATABASE_URL)
-const app = buildApp(db)
+const app = await buildApp({ db, sessionTtlMs: env.SESSION_TTL_HOURS * 60 * 60 * 1000 })
 
 app.addHook('onClose', async () => {
 	await close()
