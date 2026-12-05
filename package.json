@@ -11,7 +11,9 @@
 		"build": "pnpm -r build",
 		"typecheck": "pnpm -r typecheck",
 		"format": "prettier --write .",
-		"format:check": "prettier --check ."
+		"format:check": "prettier --check .",
+		"db:generate": "pnpm --filter @app/server db:generate",
+		"db:migrate": "pnpm --filter @app/server db:migrate"
 	},
 	"devDependencies": {
 		"prettier": "^3.10.2",

@@ -7,13 +7,19 @@
 		"dev": "tsx watch src/index.ts",
 		"build": "tsdown",
 		"start": "node dist/index.js",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"db:generate": "drizzle-kit generate",
+		"db:migrate": "drizzle-kit migrate",
+		"db:studio": "drizzle-kit studio"
 	},
 	"dependencies": {
-		"@app/shared": "workspace:*"
+		"@app/shared": "workspace:*",
+		"drizzle-orm": "^0.45.4",
+		"postgres": "^4.2.0"
 	},
 	"devDependencies": {
 		"@types/node": "^22.20.7",
+		"drizzle-kit": "^0.31.11",
 		"tsdown": "^0.23.8",
 		"tsx": "^4.23.15"
 	}
