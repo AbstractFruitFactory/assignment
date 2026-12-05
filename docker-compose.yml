@@ -17,5 +17,44 @@ services:
       timeout: 5s
       retries: 15
 
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    image: user-admin-server
+    command: ['node', 'dist/migrate.js']
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    image: user-admin-server
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app
+      PORT: 3000
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/health']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - '${WEB_PORT:-8080}:8080'
+    depends_on:
+      server:
+        condition: service_healthy
+
 volumes:
   db-data:
