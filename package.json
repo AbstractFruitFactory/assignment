@@ -13,7 +13,8 @@
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"db:generate": "pnpm --filter @app/server db:generate",
-		"db:migrate": "pnpm --filter @app/server db:migrate"
+		"db:migrate": "pnpm --filter @app/server db:migrate",
+		"test": "pnpm -r test"
 	},
 	"devDependencies": {
 		"prettier": "^3.10.2",

@@ -40,14 +40,15 @@ All configuration lives in the root `.env`. Postgres is published on `localhost:
 
 ## Scripts
 
-| Script             | Description                              |
-| ------------------ | ---------------------------------------- |
-| `pnpm dev`         | Run the server and web app in watch mode |
-| `pnpm build`       | Build all packages                       |
-| `pnpm typecheck`   | Type-check all packages                  |
-| `pnpm format`      | Format with Prettier                     |
-| `pnpm db:generate` | Generate a migration from the schema     |
-| `pnpm db:migrate`  | Apply pending migrations                 |
+| Script             | Description                                  |
+| ------------------ | -------------------------------------------- |
+| `pnpm dev`         | Run the server and web app in watch mode     |
+| `pnpm build`       | Build all packages                           |
+| `pnpm typecheck`   | Type-check all packages                      |
+| `pnpm test`        | Run all tests (the server tests need Docker) |
+| `pnpm format`      | Format with Prettier                         |
+| `pnpm db:generate` | Generate a migration from the schema         |
+| `pnpm db:migrate`  | Apply pending migrations                     |
 
 ## API
 
@@ -84,7 +85,7 @@ apps/server/src/
 
 - **Feature code never touches the database.** Each feature owns its types and its repository interface; services and rules depend only on those and on `Store`. All Drizzle code lives in `db/`, which implements the interfaces; only the composition root (`app.ts`, `index.ts`, `migrate.ts`) imports from `db/`.
 - **Transactions without leaking the database.** `store.transaction(async ({ users, sessions }) => ...)` gives a use case a set of repositories bound to one transaction, so sign-up, sign-in and user updates are atomic while the service code stays database-agnostic.
-- **Rules are pure functions** (`users/rules.ts`), testable without a database. Services orchestrate them with the store.
+- **Rules are pure functions** (`users/rules.ts`), unit-tested without a database. Services orchestrate them with the store.
 - **Schemas are shared.** Request and response schemas live in `packages/shared/src/schemas` and drive validation, TypeScript types and the OpenAPI docs, so they cannot drift apart.
 
 ## Decisions and assumptions
@@ -98,3 +99,7 @@ apps/server/src/
 - **Admin.** Every signed-in user is an admin, as in the brief. Admins cannot deactivate or delete themselves, to avoid locking themselves out.
 - **Deleting a user** is a hard delete and removes their sessions.
 - **Pagination** uses page numbers with a total count, which suits a paged table. An index on `(created_at, id)` keeps the ordering stable and fast.
+
+## Testing
+
+The server tests use Vitest. Domain rules and helpers have unit tests; the API is tested end to end with `app.inject` against a real Postgres started by Testcontainers, so `pnpm test` needs Docker but no other setup. Run `pnpm --filter @app/server test:coverage` for a coverage report.

@@ -10,7 +10,10 @@
 		"typecheck": "tsc --noEmit",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
-		"db:studio": "drizzle-kit studio"
+		"db:studio": "drizzle-kit studio",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:coverage": "vitest run --coverage"
 	},
 	"dependencies": {
 		"@app/shared": "workspace:*",
@@ -24,9 +27,12 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
+		"@testcontainers/postgresql": "^12.2.2",
 		"@types/node": "^22.20.7",
+		"@vitest/coverage-v8": "^5.1.2",
 		"drizzle-kit": "^0.31.11",
 		"tsdown": "^0.23.8",
-		"tsx": "^4.23.15"
+		"tsx": "^4.23.15",
+		"vitest": "^5.1.2"
 	}
 }
