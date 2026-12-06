@@ -2,11 +2,22 @@ import { z } from 'zod'
 
 export const userStatusSchema = z.enum(['active', 'inactive'])
 
-export const nameSchema = z.string().trim().min(1).max(100)
+export const nameSchema = z
+	.string()
+	.trim()
+	.min(1, 'Required')
+	.max(100, 'Must be at most 100 characters')
 
-export const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(254))
+export const emailSchema = z
+	.string()
+	.trim()
+	.toLowerCase()
+	.pipe(z.email('Enter a valid email address').max(254, 'Must be at most 254 characters'))
 
-export const passwordSchema = z.string().min(8).max(128)
+export const passwordSchema = z
+	.string()
+	.min(8, 'Must be at least 8 characters')
+	.max(128, 'Must be at most 128 characters')
 
 export const dateTimeSchema = z.codec(z.iso.datetime(), z.date(), {
 	decode: (value) => new Date(value),

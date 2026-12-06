@@ -10,7 +10,7 @@ export const signUpSchema = z.strictObject({
 
 export const signInSchema = z.strictObject({
 	email: emailSchema,
-	password: z.string().min(1).max(128)
+	password: z.string().min(1, 'Required').max(128, 'Must be at most 128 characters')
 })
 
 export const currentSessionSchema = z.object({

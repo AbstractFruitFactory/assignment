@@ -1,0 +1,39 @@
+.page {
+	display: grid;
+	place-items: center;
+	min-height: 100vh;
+	padding: var(--space-5) var(--space-4);
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+	width: 100%;
+	max-width: 26rem;
+	padding: var(--space-6);
+	border-radius: var(--radius-lg);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-card);
+}
+
+.header {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+
+.title {
+	font-size: var(--text-xl);
+	line-height: 1.2;
+}
+
+.description,
+.footer {
+	color: var(--color-text-muted);
+}
+
+.footer {
+	font-size: var(--text-sm);
+	text-align: center;
+}

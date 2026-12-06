@@ -88,6 +88,25 @@ apps/server/src/
 - **Rules are pure functions** (`users/rules.ts`), unit-tested without a database. Services orchestrate them with the store.
 - **Schemas are shared.** Request and response schemas live in `packages/shared/src/schemas` and drive validation, TypeScript types and the OpenAPI docs, so they cannot drift apart.
 
+## Web app
+
+React 19 with Vite, React Router, TanStack Query and react-hook-form. Styling is plain CSS Modules on top of design tokens (CSS custom properties at the top of `src/global.css`).
+
+```
+apps/web/src/
+  api/         fetch client, session token storage, auth calls, error messages
+  session.ts   session query and sign-up, sign-in and sign-out mutations
+  components/  presentational building blocks (button, text field, alert, ...)
+  pages/       pure pages: render from props, no data loading or navigation
+  routes/      route components that wire pages to data and navigation,
+               plus the session guards
+  router.tsx   route table
+```
+
+- **Pages are pure.** They receive data and callbacks as props, so they are easy to test and reason about. Data loading, mutations and navigation live in `routes/`.
+- **One contract.** Forms validate with the shared zod schemas, and every API response is decoded with them, so dates arrive as `Date` and the client cannot drift from the server. The sign-up form adds the password confirmation check on top of the shared schema, before anything is sent.
+- **Session flow.** On load, `GET /api/auth/session` decides between the app and the auth pages. Without a session, `/` shows sign-up; signed-in users visiting sign-in or sign-up are sent to `/`. Any 401 clears the session and returns to the auth pages.
+
 ## Decisions and assumptions
 
 - **Credentials.** The user domain in the brief has no login identifier, but sign-in needs one. Users therefore also have a unique `email` (trimmed and lowercased) and a `password_hash` (Argon2id).
@@ -98,8 +117,11 @@ apps/server/src/
 - **Renaming inactive users** is checked against the stored status. Sending unchanged names is allowed, so a form that submits every field still works, but renaming and reactivating in one request is rejected: reactivate first.
 - **Admin.** Every signed-in user is an admin, as in the brief. Admins cannot deactivate or delete themselves, to avoid locking themselves out.
 - **Deleting a user** is a hard delete and removes their sessions.
+- **Session cookie.** The brief asks for the session id to be included in every request; an HttpOnly cookie does that without the web app ever handling the token, so an injected script (XSS) cannot read it. The cookie is `SameSite=Strict`, which stops other sites from making the browser send it (CSRF), and is scoped to `/api`. Strict costs nothing here: the cookie is only needed by the app's own API calls, never on navigation from another site. It is marked `Secure` whenever the request arrives over HTTPS, as reported by the proxy in front of the server.
 - **Pagination** uses page numbers with a total count, which suits a paged table. An index on `(created_at, id)` keeps the ordering stable and fast.
 
 ## Testing
 
 The server tests use Vitest. Domain rules and helpers have unit tests; the API is tested end to end with `app.inject` against a real Postgres started by Testcontainers, so `pnpm test` needs Docker but no other setup. Run `pnpm --filter @app/server test:coverage` for a coverage report.
+
+The web app has component tests with Vitest and React Testing Library, covering form validation (including the password confirmation) and how API errors are shown.
