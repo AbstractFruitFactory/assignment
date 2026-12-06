@@ -3,30 +3,32 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { getSession, signIn, signOut, signUp } from './api/auth'
 import { ApiError } from './api/client'
 
-const sessionKey = ['session'] as const
+export type SessionState =
+	{ status: 'signed-in'; session: CurrentSession } | { status: 'signed-out'; expired: boolean }
 
-export const endSession = (queryClient: QueryClient) => {
+export const sessionKey = ['session'] as const
+
+export const endSession = (queryClient: QueryClient, { expired }: { expired: boolean }) => {
 	queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== sessionKey[0] })
-	queryClient.setQueryData<CurrentSession | null>(sessionKey, null)
+	const state: SessionState = { status: 'signed-out', expired }
+	queryClient.setQueryData(sessionKey, state)
 }
 
 const startSession = (queryClient: QueryClient, session: CurrentSession) => {
-	queryClient.setQueryData<CurrentSession | null>(sessionKey, session)
+	const state: SessionState = { status: 'signed-in', session }
+	queryClient.setQueryData(sessionKey, state)
 }
 
 export const useSession = () =>
 	useQuery({
 		queryKey: sessionKey,
-		queryFn: async (): Promise<CurrentSession | null> => {
+		queryFn: async (): Promise<SessionState> => {
 			try {
-				return await getSession()
+				return { status: 'signed-in', session: await getSession() }
 			} catch (error) {
-				if (
-					error instanceof ApiError &&
-					(error.code === 'UNAUTHENTICATED' || error.code === 'SESSION_ENDED')
-				) {
-					return null
-				}
+				if (!(error instanceof ApiError)) throw error
+				if (error.code === 'UNAUTHENTICATED') return { status: 'signed-out', expired: false }
+				if (error.code === 'SESSION_ENDED') return { status: 'signed-out', expired: true }
 				throw error
 			}
 		},
@@ -53,6 +55,6 @@ export const useSignOut = () => {
 	const queryClient = useQueryClient()
 	return useMutation({
 		mutationFn: () => signOut().catch(() => undefined),
-		onSettled: () => endSession(queryClient)
+		onSettled: () => endSession(queryClient, { expired: false })
 	})
 }

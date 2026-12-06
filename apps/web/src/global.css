@@ -12,6 +12,9 @@
 	--color-primary-contrast: #ffffff;
 	--color-danger: #c12f3c;
 	--color-danger-surface: #fdecee;
+	--color-success: #1d7a46;
+	--color-success-surface: #e4f5eb;
+	--color-backdrop: rgb(15 18 26 / 45%);
 	--color-focus-ring: rgb(61 90 241 / 35%);
 
 	--font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;

@@ -3,13 +3,16 @@ import styles from './TextField.module.css'
 
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
 	label: string
+	hint?: string
 	error?: string
 }
 
-export const TextField = ({ label, error, id, ...props }: TextFieldProps) => {
+export const TextField = ({ label, hint, error, id, ...props }: TextFieldProps) => {
 	const generatedId = useId()
 	const inputId = id ?? generatedId
+	const hintId = `${inputId}-hint`
 	const errorId = `${inputId}-error`
+	const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ')
 
 	return (
 		<div className={styles.field}>
@@ -21,8 +24,13 @@ export const TextField = ({ label, error, id, ...props }: TextFieldProps) => {
 				id={inputId}
 				className={styles.input}
 				aria-invalid={error ? true : undefined}
-				aria-describedby={error ? errorId : undefined}
+				aria-describedby={describedBy || undefined}
 			/>
+			{hint && (
+				<p id={hintId} className={styles.hint}>
+					{hint}
+				</p>
+			)}
 			{error && (
 				<p id={errorId} className={styles.error}>
 					{error}

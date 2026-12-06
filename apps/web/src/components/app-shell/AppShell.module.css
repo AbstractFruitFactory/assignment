@@ -1,4 +1,4 @@
-.page {
+.shell {
 	display: flex;
 	flex-direction: column;
 	min-height: 100vh;
@@ -18,13 +18,25 @@
 	font-weight: 700;
 }
 
-.main {
-	display: grid;
-	flex: 1;
-	place-items: center;
-	padding: var(--space-6) var(--space-4);
+.account {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
 }
 
 .greeting {
-	font-size: var(--text-xl);
+	font-weight: 600;
+}
+
+.main {
+	width: 100%;
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: var(--space-6) var(--space-4);
+}
+
+@media (max-width: 30rem) {
+	.header {
+		padding: var(--space-3) var(--space-4);
+	}
 }

@@ -1,15 +1,15 @@
 import { createBrowserRouter, Navigate } from 'react-router'
+import { DashboardRoute } from './routes/DashboardRoute'
 import { RedirectIfSignedIn } from './routes/RedirectIfSignedIn'
 import { RequireSession } from './routes/RequireSession'
 import { SignInRoute } from './routes/SignInRoute'
 import { SignUpRoute } from './routes/SignUpRoute'
-import { WelcomeRoute } from './routes/WelcomeRoute'
 
 export const router = createBrowserRouter([
 	{
 		path: '/',
 		element: <RequireSession />,
-		children: [{ index: true, element: <WelcomeRoute /> }]
+		children: [{ index: true, element: <DashboardRoute /> }]
 	},
 	{
 		element: <RedirectIfSignedIn />,

@@ -3,8 +3,8 @@ import { LoadingScreen } from '../components/loading-screen/LoadingScreen'
 import { useSession } from '../session'
 
 export const RedirectIfSignedIn = () => {
-	const { data: session, isPending } = useSession()
+	const { data: state, isPending } = useSession()
 	if (isPending) return <LoadingScreen />
-	if (session) return <Navigate to="/" replace />
+	if (state?.status === 'signed-in') return <Navigate to="/" replace />
 	return <Outlet />
 }

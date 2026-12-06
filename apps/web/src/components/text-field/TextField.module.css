@@ -25,6 +25,12 @@
 	outline-offset: 0;
 }
 
+.input:disabled {
+	background: var(--color-surface-muted);
+	color: var(--color-text-muted);
+	cursor: not-allowed;
+}
+
 .input[aria-invalid='true'] {
 	border-color: var(--color-danger);
 }
@@ -32,4 +38,9 @@
 .error {
 	font-size: var(--text-sm);
 	color: var(--color-danger);
+}
+
+.hint {
+	font-size: var(--text-sm);
+	color: var(--color-text-muted);
 }

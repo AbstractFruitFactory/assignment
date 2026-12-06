@@ -1,0 +1,18 @@
+.names {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	gap: var(--space-4);
+}
+
+.note {
+	margin-top: calc(-1 * var(--space-2));
+	font-size: var(--text-sm);
+	color: var(--color-text-muted);
+}
+
+.actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--space-3);
+	margin-top: var(--space-2);
+}

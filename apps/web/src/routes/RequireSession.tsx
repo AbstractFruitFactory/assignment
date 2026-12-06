@@ -3,8 +3,10 @@ import { LoadingScreen } from '../components/loading-screen/LoadingScreen'
 import { useSession } from '../session'
 
 export const RequireSession = () => {
-	const { data: session, isPending } = useSession()
+	const { data: state, isPending } = useSession()
 	if (isPending) return <LoadingScreen />
-	if (!session) return <Navigate to="/sign-up" replace />
+	if (state?.status !== 'signed-in') {
+		return <Navigate to={state?.expired ? '/sign-in' : '/sign-up'} replace />
+	}
 	return <Outlet />
 }

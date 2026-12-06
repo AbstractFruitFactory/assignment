@@ -9,12 +9,12 @@ export const createQueryClient = () => {
 	const queryClient: QueryClient = new QueryClient({
 		queryCache: new QueryCache({
 			onError: (error) => {
-				if (isUnauthenticated(error)) endSession(queryClient)
+				if (isUnauthenticated(error)) endSession(queryClient, { expired: true })
 			}
 		}),
 		mutationCache: new MutationCache({
 			onError: (error) => {
-				if (isUnauthenticated(error)) endSession(queryClient)
+				if (isUnauthenticated(error)) endSession(queryClient, { expired: true })
 			}
 		}),
 		defaultOptions: {

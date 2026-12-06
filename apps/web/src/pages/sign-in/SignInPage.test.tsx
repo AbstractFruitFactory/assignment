@@ -5,11 +5,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../../api/client'
 import { SignInPage } from './SignInPage'
 
-const renderPage = (error: unknown = null) => {
+const renderPage = ({
+	error = null,
+	sessionEnded = false
+}: { error?: unknown; sessionEnded?: boolean } = {}) => {
 	const onSubmit = vi.fn()
 	render(
 		<MemoryRouter>
-			<SignInPage onSubmit={onSubmit} pending={false} error={error} />
+			<SignInPage onSubmit={onSubmit} pending={false} error={error} sessionEnded={sessionEnded} />
 		</MemoryRouter>
 	)
 	return { onSubmit, user: userEvent.setup() }
@@ -27,15 +30,24 @@ describe('SignInPage', () => {
 	})
 
 	it('shows the reason a sign-in failed', () => {
-		renderPage(
-			new ApiError({
+		renderPage({
+			error: new ApiError({
 				type: 'about:blank',
 				title: 'Unauthorized',
 				status: 401,
 				code: 'INVALID_CREDENTIALS'
 			})
-		)
+		})
 
 		expect(screen.getByRole('alert')).toHaveTextContent('Incorrect email or password.')
+	})
+
+	it('explains that an earlier session has ended', () => {
+		renderPage({ sessionEnded: true })
+
+		expect(screen.getByRole('status')).toHaveTextContent(
+			'Your session has ended. Please sign in again.'
+		)
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 	})
 })

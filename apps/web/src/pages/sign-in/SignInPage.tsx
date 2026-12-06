@@ -14,9 +14,10 @@ type SignInPageProps = {
 	onSubmit: (input: SignInInput) => void
 	pending: boolean
 	error: unknown
+	sessionEnded: boolean
 }
 
-export const SignInPage = ({ onSubmit, pending, error }: SignInPageProps) => {
+export const SignInPage = ({ onSubmit, pending, error, sessionEnded }: SignInPageProps) => {
 	const {
 		register,
 		handleSubmit,
@@ -36,7 +37,11 @@ export const SignInPage = ({ onSubmit, pending, error }: SignInPageProps) => {
 			}
 		>
 			<Form onSubmit={handleSubmit((input) => onSubmit(input))}>
-				{error ? <Alert>{errorMessage(error)}</Alert> : null}
+				{error ? (
+					<Alert>{errorMessage(error)}</Alert>
+				) : sessionEnded ? (
+					<Alert tone="info">Your session has ended. Please sign in again.</Alert>
+				) : null}
 				<TextField
 					label="Email"
 					type="email"

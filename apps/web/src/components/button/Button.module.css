@@ -38,3 +38,18 @@
 .secondary:not(:disabled):hover {
 	background: var(--color-surface-muted);
 }
+
+.danger {
+	background: var(--color-danger);
+	color: var(--color-primary-contrast);
+}
+
+.danger:not(:disabled):hover {
+	filter: brightness(0.92);
+}
+
+.sm {
+	min-height: 2rem;
+	padding: 0 var(--space-3);
+	font-size: var(--text-sm);
+}

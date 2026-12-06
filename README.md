@@ -94,8 +94,9 @@ React 19 with Vite, React Router, TanStack Query and react-hook-form. Styling is
 
 ```
 apps/web/src/
-  api/         fetch client, session token storage, auth calls, error messages
+  api/         fetch client, API calls, error messages
   session.ts   session query and sign-up, sign-in and sign-out mutations
+  users.ts     user list query and create, update and delete mutations
   components/  presentational building blocks (button, text field, alert, ...)
   pages/       pure pages: render from props, no data loading or navigation
   routes/      route components that wire pages to data and navigation,
@@ -105,6 +106,8 @@ apps/web/src/
 
 - **Pages are pure.** They receive data and callbacks as props, so they are easy to test and reason about. Data loading, mutations and navigation live in `routes/`.
 - **One contract.** Forms validate with the shared zod schemas, and every API response is decoded with them, so dates arrive as `Date` and the client cannot drift from the server. The sign-up form adds the password confirmation check on top of the shared schema, before anything is sent.
+- **Dashboard.** `/` lists users, 6 per page, newest first. The page number lives in the URL (`/?page=2`), so reloads and the back button keep it, and the previous page stays on screen while the next one loads. Create, edit and delete happen in native `<dialog>` modals, which give focus handling, Escape and the backdrop for free.
+- **Domain rules in the UI.** The server enforces every rule, and the UI avoids running into them: names are locked while a user is inactive, you cannot change your own status or delete yourself, and edits send only the fields that changed.
 - **Session flow.** On load, `GET /api/auth/session` decides between the app and the auth pages. Without a session, `/` shows sign-up; signed-in users visiting sign-in or sign-up are sent to `/`. Any 401 clears the session and returns to the auth pages.
 
 ## Decisions and assumptions
@@ -118,6 +121,7 @@ apps/web/src/
 - **Admin.** Every signed-in user is an admin, as in the brief. Admins cannot deactivate or delete themselves, to avoid locking themselves out.
 - **Deleting a user** is a hard delete and removes their sessions.
 - **Session cookie.** The brief asks for the session id to be included in every request; an HttpOnly cookie does that without the web app ever handling the token, so an injected script (XSS) cannot read it. The cookie is `SameSite=Strict`, which stops other sites from making the browser send it (CSRF), and is scoped to `/api`. Strict costs nothing here: the cookie is only needed by the app's own API calls, never on navigation from another site. It is marked `Secure` whenever the request arrives over HTTPS, as reported by the proxy in front of the server.
+- **Passwords cannot be changed yet.** The brief has no password change, so the password set at sign-up or by an admin on creation is the user's password. Self-service password change and admin-initiated resets are future work.
 - **Pagination** uses page numbers with a total count, which suits a paged table. An index on `(created_at, id)` keeps the ordering stable and fast.
 
 ## Testing
