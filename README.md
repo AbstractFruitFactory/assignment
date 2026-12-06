@@ -40,15 +40,16 @@ All configuration lives in the root `.env`. Postgres is published on `localhost:
 
 ## Scripts
 
-| Script             | Description                                  |
-| ------------------ | -------------------------------------------- |
-| `pnpm dev`         | Run the server and web app in watch mode     |
-| `pnpm build`       | Build all packages                           |
-| `pnpm typecheck`   | Type-check all packages                      |
-| `pnpm test`        | Run all tests (the server tests need Docker) |
-| `pnpm format`      | Format with Prettier                         |
-| `pnpm db:generate` | Generate a migration from the schema         |
-| `pnpm db:migrate`  | Apply pending migrations                     |
+| Script             | Description                                                      |
+| ------------------ | ---------------------------------------------------------------- |
+| `pnpm dev`         | Run the server and web app in watch mode                         |
+| `pnpm build`       | Build all packages                                               |
+| `pnpm typecheck`   | Type-check all packages                                          |
+| `pnpm test`        | Run unit, component and API tests (the server tests need Docker) |
+| `pnpm test:e2e`    | Run the Playwright end-to-end tests against the Docker stack     |
+| `pnpm format`      | Format with Prettier                                             |
+| `pnpm db:generate` | Generate a migration from the schema                             |
+| `pnpm db:migrate`  | Apply pending migrations                                         |
 
 ## API
 
@@ -128,6 +129,14 @@ apps/web/src/
 
 ## Testing
 
-The server tests use Vitest. Domain rules and helpers have unit tests; the API is tested end to end with `app.inject` against a real Postgres started by Testcontainers, so `pnpm test` needs Docker but no other setup. Run `pnpm --filter @app/server test:coverage` for a coverage report.
+Tests guard what would be expensive to break or is likely to break when changed; markup and configuration that fail loudly anyway are not tested.
 
-The web app has component tests with Vitest and React Testing Library, covering form validation (including the password confirmation) and how API errors are shown.
+- **End to end (Playwright).** Each behaviour in the brief has a test in `apps/web/e2e`: sign-up as the default page, moving between sign-up and sign-in, the password confirmation (checked before any request), signing up, in and out, inactive users being refused, the dashboard's 6-per-page pagination, creating, updating and deleting users, the inactive-user and self-protection rules, and the theme surviving a reopen. They run against the Docker stack, which Playwright starts if it is not already running.
+
+  ```bash
+  pnpm --filter @app/web exec playwright install chromium   # once
+  pnpm test:e2e
+  ```
+
+- **API (Vitest).** The server is tested end to end with `app.inject` against a real Postgres started by Testcontainers, covering every domain rule, auth, pagination, validation, error responses and a check that no response ever contains a password hash. Pure domain rules and helpers also have unit tests. Run `pnpm --filter @app/server test:coverage` for a coverage report.
+- **Components (Vitest and React Testing Library).** Only UI logic: form validation including the password confirmation, how API errors are shown, and the rules the dashboard reflects (locked names for inactive users, no self status change or delete, sending only changed fields).
