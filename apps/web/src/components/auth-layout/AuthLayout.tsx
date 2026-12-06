@@ -9,7 +9,7 @@ type AuthLayoutProps = {
 }
 
 export const AuthLayout = ({ title, description, children, footer }: AuthLayoutProps) => (
-	<main className={styles.page}>
+	<div className={styles.page}>
 		<title>{`${title} · User Admin`}</title>
 		<section className={styles.card}>
 			<header className={styles.header}>
@@ -19,5 +19,5 @@ export const AuthLayout = ({ title, description, children, footer }: AuthLayoutP
 			{children}
 			<footer className={styles.footer}>{footer}</footer>
 		</section>
-	</main>
+	</div>
 )

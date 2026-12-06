@@ -18,7 +18,8 @@
 	font-weight: 700;
 }
 
-.account {
+.actions {
+	margin-left: auto;
 	display: flex;
 	align-items: center;
 	gap: var(--space-3);
@@ -29,6 +30,9 @@
 }
 
 .main {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
 	width: 100%;
 	max-width: 72rem;
 	margin: 0 auto;

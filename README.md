@@ -97,6 +97,7 @@ apps/web/src/
   api/         fetch client, API calls, error messages
   session.ts   session query and sign-up, sign-in and sign-out mutations
   users.ts     user list query and create, update and delete mutations
+  theme.ts     theme store: current theme, toggle, persistence
   components/  presentational building blocks (button, text field, alert, ...)
   pages/       pure pages: render from props, no data loading or navigation
   routes/      route components that wire pages to data and navigation,
@@ -108,6 +109,7 @@ apps/web/src/
 - **One contract.** Forms validate with the shared zod schemas, and every API response is decoded with them, so dates arrive as `Date` and the client cannot drift from the server. The sign-up form adds the password confirmation check on top of the shared schema, before anything is sent.
 - **Dashboard.** `/` lists users, 6 per page, newest first. The page number lives in the URL (`/?page=2`), so reloads and the back button keep it, and the previous page stays on screen while the next one loads. Create, edit and delete happen in native `<dialog>` modals, which give focus handling, Escape and the backdrop for free.
 - **Domain rules in the UI.** The server enforces every rule, and the UI avoids running into them: names are locked while a user is inactive, you cannot change your own status or delete yourself, and edits send only the fields that changed.
+- **Theme.** Light and dark themes swap the design tokens through a `data-theme` attribute. Without a saved choice the app follows the system setting (and its changes); once a user picks a theme it is saved in `localStorage`. A tiny inline script in `index.html` applies the theme before the first paint, so there is no flash of the wrong theme.
 - **Session flow.** On load, `GET /api/auth/session` decides between the app and the auth pages. Without a session, `/` shows sign-up; signed-in users visiting sign-in or sign-up are sent to `/`. Any 401 clears the session and returns to the auth pages.
 
 ## Decisions and assumptions

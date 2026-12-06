@@ -40,7 +40,7 @@
 }
 
 .danger {
-	background: var(--color-danger);
+	background: var(--color-danger-solid);
 	color: var(--color-primary-contrast);
 }
 

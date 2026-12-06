@@ -1,8 +1,7 @@
 .page {
 	display: grid;
+	flex: 1;
 	place-items: center;
-	min-height: 100vh;
-	padding: var(--space-5) var(--space-4);
 }
 
 .card {

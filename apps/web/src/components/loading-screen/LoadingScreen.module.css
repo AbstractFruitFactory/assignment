@@ -3,7 +3,7 @@
 	place-items: center;
 	align-content: center;
 	gap: var(--space-3);
-	min-height: 100vh;
+	flex: 1;
 	color: var(--color-text-muted);
 }
 

@@ -1,9 +1,8 @@
 import type { UpdateUserInput, User } from '@app/shared'
 import { useState } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router'
-import { AppShell } from '../components/app-shell/AppShell'
+import { Navigate, useSearchParams } from 'react-router'
 import { DashboardPage, type DashboardDialog } from '../pages/dashboard/DashboardPage'
-import { useSession, useSignOut } from '../session'
+import { useSession } from '../session'
 import { useCreateUser, useDeleteUser, useUpdateUser, useUsers } from '../users'
 
 const parsePage = (value: string | null) => {
@@ -13,8 +12,6 @@ const parsePage = (value: string | null) => {
 
 export const DashboardRoute = () => {
 	const { data: state } = useSession()
-	const signOut = useSignOut()
-	const navigate = useNavigate()
 	const [searchParams, setSearchParams] = useSearchParams()
 	const page = parsePage(searchParams.get('page'))
 	const users = useUsers(page)
@@ -36,47 +33,37 @@ export const DashboardRoute = () => {
 	const closeDialog = () => setDialog(null)
 
 	return (
-		<AppShell
-			firstName={session.user.firstName}
-			signingOut={signOut.isPending}
-			onSignOut={() =>
-				signOut.mutate(undefined, {
-					onSettled: () => navigate('/sign-in', { replace: true, flushSync: true })
+		<DashboardPage
+			currentUserId={session.user.id}
+			users={users.data}
+			loading={users.isPending}
+			refreshing={users.isPlaceholderData}
+			error={users.error}
+			onRetry={() => users.refetch()}
+			onPageChange={(next) => setSearchParams(next === 1 ? {} : { page: String(next) })}
+			dialog={dialog}
+			onOpenDialog={(next) => {
+				createUser.reset()
+				updateUser.reset()
+				deleteUser.reset()
+				setDialog(next)
+			}}
+			onCloseDialog={closeDialog}
+			onCreate={(input) =>
+				createUser.mutate(input, {
+					onSuccess: () => {
+						closeDialog()
+						setSearchParams({})
+					}
 				})
 			}
-		>
-			<DashboardPage
-				currentUserId={session.user.id}
-				users={users.data}
-				loading={users.isPending}
-				refreshing={users.isPlaceholderData}
-				error={users.error}
-				onRetry={() => users.refetch()}
-				onPageChange={(next) => setSearchParams(next === 1 ? {} : { page: String(next) })}
-				dialog={dialog}
-				onOpenDialog={(next) => {
-					createUser.reset()
-					updateUser.reset()
-					deleteUser.reset()
-					setDialog(next)
-				}}
-				onCloseDialog={closeDialog}
-				onCreate={(input) =>
-					createUser.mutate(input, {
-						onSuccess: () => {
-							closeDialog()
-							setSearchParams({})
-						}
-					})
-				}
-				onUpdate={(user: User, changes: UpdateUserInput) =>
-					Object.keys(changes).length === 0
-						? closeDialog()
-						: updateUser.mutate({ id: user.id, changes }, { onSuccess: closeDialog })
-				}
-				onDelete={(user) => deleteUser.mutate(user.id, { onSuccess: closeDialog })}
-				mutation={{ pending: activeMutation.isPending, error: activeMutation.error }}
-			/>
-		</AppShell>
+			onUpdate={(user: User, changes: UpdateUserInput) =>
+				Object.keys(changes).length === 0
+					? closeDialog()
+					: updateUser.mutate({ id: user.id, changes }, { onSuccess: closeDialog })
+			}
+			onDelete={(user) => deleteUser.mutate(user.id, { onSuccess: closeDialog })}
+			mutation={{ pending: activeMutation.isPending, error: activeMutation.error }}
+		/>
 	)
 }
